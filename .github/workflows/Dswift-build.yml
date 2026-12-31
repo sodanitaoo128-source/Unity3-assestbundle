@@ -1,0 +1,46 @@
+
+name: AEON Swift Build
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build AEON
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Swift Version
+        run: swift --version
+
+      - name: Resolve Dependencies
+        run: swift package resolve
+
+      - name: Validate Package
+        run: swift package describe
+
+      - name: Build AEON
+        run: swift build -v
+
+      - name: Run Tests
+        run: swift test -v
+
+      - name: Build Summary
+        if: always()
+        run: |
+          echo "AEON Swift Workflow Finished"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Status: ${{ job.status }}"
